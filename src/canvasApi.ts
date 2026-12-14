@@ -105,7 +105,7 @@ export function getNextUrl(linkHeader: string | string[]) {
  * with U+FFFD, because `encodeURIComponent` throws on them
  */
 function encodeQueryComponent(component: string | number) {
-  return encodeURIComponent(String(component).replace(/\p{Cs}/gu, "�"));
+  return encodeURIComponent(String(component).replace(/\p{Cs}/gu, "\u{FFFD}"));
 }
 
 /**

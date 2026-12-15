@@ -101,8 +101,9 @@ export function getNextUrl(linkHeader: string | string[]) {
 }
 
 /**
- * Percent-encodes a query parameter key or value. Lone surrogates are replaced
- * with U+FFFD, because `encodeURIComponent` throws on them
+ * Percent-encodes a query parameter key or value. Half an emoji, as left by
+ * cutting a string in the wrong place (a "lone surrogate"), is replaced with
+ * U+FFFD, because `encodeURIComponent` throws on it
  */
 function encodeQueryComponent(component: string | number) {
   return encodeURIComponent(String(component).replace(/\p{Cs}/gu, "\u{FFFD}"));

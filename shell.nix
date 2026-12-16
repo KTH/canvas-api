@@ -8,7 +8,7 @@ in pkgs.mkShell rec {
   name = "webdev";
 
   buildInputs = with pkgs; [
-    nodejs_20
+    nodejs_22
     openssl
   ];
 }

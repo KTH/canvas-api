@@ -13,7 +13,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [18, lts/*]
+        node-version: [22.19, lts/*]
 
     steps:
       - uses: actions/checkout@v2

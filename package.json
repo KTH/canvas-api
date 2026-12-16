@@ -34,7 +34,7 @@
   },
   "license": "MIT",
   "dependencies": {
-    "undici": "^8.11.2"
+    "undici": "^8.14.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.6.0",

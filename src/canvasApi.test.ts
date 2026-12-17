@@ -411,7 +411,7 @@ describe("sisImport request body", () => {
     const form = await new Request("http://localhost", {
       method: "POST",
       headers: { "content-type": contentType as string },
-      body: received.body,
+      body: new Uint8Array(received.body),
     }).formData();
 
     expect([...form.keys()]).toEqual(["attachment"]);

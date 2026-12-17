@@ -1,6 +1,6 @@
 {
   "name": "@kth/canvas-api",
-  "version": "6.0.0",
+  "version": "5.1.6",
   "engines": {
     "node": ">=22.19.0"
   },

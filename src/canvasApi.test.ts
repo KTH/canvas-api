@@ -354,6 +354,73 @@ describe("method-level timeout", () => {
   });
 });
 
+describe("sisImport request body", () => {
+  let server: ReturnType<typeof createServer>;
+  let received: {
+    method?: string;
+    url?: string;
+    headers: Record<string, string | string[] | undefined>;
+    body: Buffer;
+  };
+
+  // A real server, so the test sees the bytes that undici sends
+  beforeEach(async () => {
+    server = createServer((req, res) => {
+      const chunks: Buffer[] = [];
+      req.on("data", (chunk) => chunks.push(chunk));
+      req.on("end", () => {
+        received = {
+          method: req.method,
+          url: req.url,
+          headers: req.headers,
+          body: Buffer.concat(chunks),
+        };
+        res.setHeader("content-type", "application/json");
+        res.end('{"id": 1}');
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  });
+
+  afterEach(() => {
+    server.close();
+  });
+
+  it("sends the attachment as multipart/form-data", async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const port = (server.address() as any).port;
+    const canvas = new CanvasApi(`http://127.0.0.1:${port}/api/v1/`, "", {
+      disableThrottling: true,
+    });
+    const content = "user_id,login_id,status\nu1,åäö,active\n";
+    const file = new File([content], "users.csv", { type: "text/csv" });
+
+    const { statusCode, json } = await canvas.sisImport(file);
+
+    expect(statusCode).toBe(200);
+    expect(json).toEqual({ id: 1 });
+    expect(received.method).toBe("POST");
+    expect(received.url).toBe("/api/v1/accounts/1/sis_imports");
+
+    const contentType = received.headers["content-type"];
+    expect(contentType).toMatch(/^multipart\/form-data; boundary=.+/);
+
+    // Parse the body the way a server would
+    const form = await new Request("http://localhost", {
+      method: "POST",
+      headers: { "content-type": contentType as string },
+      body: received.body,
+    }).formData();
+
+    expect([...form.keys()]).toEqual(["attachment"]);
+    const attachment = form.get("attachment");
+    expect(attachment).toBeInstanceOf(File);
+    expect((attachment as File).name).toBe("users.csv");
+    expect((attachment as File).type).toBe("text/csv");
+    expect(await (attachment as File).text()).toBe(content);
+  });
+});
+
 describe("Custom errors shouldn't include CanvasApi in stack trace", () => {
   let mockPool: Interceptable;
 

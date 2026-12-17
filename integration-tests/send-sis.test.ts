@@ -23,6 +23,6 @@ describe("Send SIS Import CSV", () => {
     );
     const { json, statusCode } = await client.sisImport(file);
     expect(statusCode).toBe(200);
-    expect(sisImportSchema.safeParse(json)).toBeTruthy();
+    expect(sisImportSchema.safeParse(json).success).toBe(true);
   }, 10000);
 });
